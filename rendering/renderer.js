@@ -70,7 +70,7 @@ export class Renderer {
     const points = road.points;
     if (points.length < 2) return;
     
-    const horizon = h * 0.35; // horizon line
+    const horizon = h * 0.4; // horizon line (raised for more verticality)
     
     // Draw road surface (very subtle)
     ctx.fillStyle = 'rgba(20, 20, 20, 0.3)';
@@ -129,17 +129,20 @@ export class Renderer {
     const curve = point.curve;
     const slope = point.slope;
     
-    // Perspective scaling
-    const scale = 1 / (1 + distance * 0.015);
-    // Correct perspective: Near distance (scale=1) is at the bottom, 
-    // far distance (scale=0) is at the horizon (top).
-    const y = horizon + scale * (h - horizon) + slope * 150 * scale;
+    // Perspective scaling - increased coefficient for stronger depth/speed sensation
+    const scale = 1 / (1 + distance * 0.025);
+    
+    // Calculate Y to utilize full screen height
+    // We want the road to start near the bottom (1.0h) when close (distance=0)
+    // and converge to the horizon (0.4h) when far.
+    // 0.6h is the visual span from horizon to bottom.
+    const y = horizon + (slope * 150 + h * 0.6) * scale;
     
     const roadWidth = road.laneWidth * road.lanes * 2;
-    // Adapt road width to screen width to ensure it fills the lower view
-    const perspectiveWidth = roadWidth * scale * (w * 0.1);
+    // Width scales with screen width now for better mobile adaptation
+    const perspectiveWidth = roadWidth * scale * (w * 0.05);
     
-    const centerX = w / 2 + curve * w * 0.6 * scale;
+    const centerX = w / 2 + curve * w * 0.5 * scale;
     
     return {
       y,
@@ -152,7 +155,7 @@ export class Renderer {
   }
   
   renderTraffic(ctx, traffic, road, w, h) {
-    const horizon = h * 0.35;
+    const horizon = h * 0.4;
     
     // Sort by distance (far to near)
     const sorted = [...traffic].sort((a, b) => b.distance - a.distance);
@@ -191,7 +194,7 @@ export class Renderer {
   }
   
   renderEnvironment(ctx, environment, road, w, h) {
-    const horizon = h * 0.35;
+    const horizon = h * 0.4;
     
     // Sort features by distance (far to near)
     const sorted = [...environment].sort((a, b) => b.relativeDistance - a.relativeDistance);
