@@ -70,7 +70,7 @@ export class Renderer {
     const points = road.points;
     if (points.length < 2) return;
     
-    const horizon = h * 0.5; // horizon line
+    const horizon = h * 0.35; // horizon line
     
     // Draw road surface (very subtle)
     ctx.fillStyle = 'rgba(20, 20, 20, 0.3)';
@@ -130,13 +130,15 @@ export class Renderer {
     const slope = point.slope;
     
     // Perspective scaling
-    const scale = 1 / (1 + distance * 0.01);
-    const y = horizon + (slope * 100 - distance * 0.5) * scale + h * 0.3;
+    const scale = 1 / (1 + distance * 0.015);
+    // Expand vertical range: bottom of road starts much lower, horizon is higher
+    const y = horizon + (1 - scale) * (h * 0.7) + slope * 150 * scale;
     
     const roadWidth = road.laneWidth * road.lanes * 2;
-    const perspectiveWidth = roadWidth * scale * 20;
+    // Adapt road width to screen width to ensure it fills the lower view
+    const perspectiveWidth = roadWidth * scale * (w * 0.07);
     
-    const centerX = w / 2 + curve * w * 0.3 * scale;
+    const centerX = w / 2 + curve * w * 0.4 * scale;
     
     return {
       y,
@@ -149,7 +151,7 @@ export class Renderer {
   }
   
   renderTraffic(ctx, traffic, road, w, h) {
-    const horizon = h * 0.5;
+    const horizon = h * 0.35;
     
     // Sort by distance (far to near)
     const sorted = [...traffic].sort((a, b) => b.distance - a.distance);
@@ -188,7 +190,7 @@ export class Renderer {
   }
   
   renderEnvironment(ctx, environment, road, w, h) {
-    const horizon = h * 0.5;
+    const horizon = h * 0.35;
     
     // Sort features by distance (far to near)
     const sorted = [...environment].sort((a, b) => b.relativeDistance - a.relativeDistance);
