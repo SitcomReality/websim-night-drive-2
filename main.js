@@ -5,6 +5,7 @@ import { EnvironmentSystem } from './systems/environment.js';
 import { WeatherSystem } from './systems/weather.js';
 import { BiomeSystem } from './systems/biome.js';
 import { EffectsSystem } from './rendering/effects.js';
+import { DevPanel } from './systems/dev_panel.js';
 
 class NightDrive {
   constructor() {
@@ -30,12 +31,16 @@ class NightDrive {
     this.environment.init(this.biome.current);
     this.weather.init();
     
+    // Dev Panel
+    this.devPanel = new DevPanel(this);
+
     // Start loop
     this.lastTime = performance.now();
     this.loop();
   }
   
   loop() {
+    if (this.onUpdate) this.onUpdate();
     const now = performance.now();
     const dt = Math.min((now - this.lastTime) / 1000, 0.1); // cap at 100ms
     this.lastTime = now;

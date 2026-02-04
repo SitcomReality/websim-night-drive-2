@@ -4,11 +4,16 @@ export class TrafficSystem {
     this.vehicles = [];
     this.spawnTimer = 0;
     this.spawnInterval = 5; // base seconds between spawns
+    
+    this.densityMultiplier = 1.0;
+    this.speedMultiplier = 1.0;
   }
   
   update(dt, currentDistance, biome) {
-    const density = biome.traffic?.density || 0.5;
-    this.spawnInterval = 3 / density; // higher density = shorter interval
+    const baseDensity = biome.traffic?.density || 0.5;
+    const density = baseDensity * this.densityMultiplier;
+    
+    this.spawnInterval = density > 0 ? 3 / density : Infinity; // higher density = shorter interval
     
     this.spawnTimer += dt;
     
@@ -36,9 +41,11 @@ export class TrafficSystem {
     const [minSpeed, maxSpeed] = biome.traffic?.speed || [0.8, 1.2];
     const baseSpeed = 30; // m/s
     
+    const speedFactor = minSpeed + Math.random() * (maxSpeed - minSpeed);
+    
     const vehicle = {
       distance: 250 + Math.random() * 50, // spawn far ahead
-      speed: baseSpeed * (minSpeed + Math.random() * (maxSpeed - minSpeed)),
+      speed: baseSpeed * speedFactor * this.speedMultiplier,
       lane: Math.random() > 0.5 ? -1 : 1, // which lane (-1 left, 1 right from our perspective)
       
       // Headlight properties (variations)

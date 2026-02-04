@@ -42,6 +42,8 @@ export class BiomeSystem {
     this.currentStart = 0;
     this.currentLength = 0;
     this.nextBiome = null;
+    
+    this.autoChange = true;
   }
   
   init() {
@@ -57,9 +59,18 @@ export class BiomeSystem {
     const [min, max] = this.current.length;
     this.currentLength = min + Math.random() * (max - min);
   }
+
+  forceBiome(name) {
+    const biome = this.biomes.find(b => b.name === name);
+    if (biome) {
+      this.current = { ...biome };
+      this.currentStart = -99999; // prevent immediate transition
+      this.currentLength = Infinity; // stay in this biome
+    }
+  }
   
   update(distance) {
-    if (distance - this.currentStart >= this.currentLength) {
+    if (this.autoChange && distance - this.currentStart >= this.currentLength) {
       // Transition to new biome
       this.currentStart = distance;
       this.selectNewBiome();

@@ -10,12 +10,21 @@ export class WeatherSystem {
     this.current = null;
     this.timeOfDay = 'night'; // for now, always night
     this.raindrops = [];
+    
+    this.rainMultiplier = 1.0;
   }
   
   init() {
     // Start with random weather
     const idx = Math.floor(Math.random() * this.conditions.length);
-    this.current = this.conditions[idx];
+    this.current = { ...this.conditions[idx] };
+  }
+
+  setCondition(name) {
+    const condition = this.conditions.find(c => c.name === name);
+    if (condition) {
+      this.current = { ...condition };
+    }
   }
   
   update(dt, time) {
@@ -31,7 +40,8 @@ export class WeatherSystem {
   }
   
   updateRain(dt) {
-    const intensity = this.current.rainIntensity || 1.0;
+    const baseIntensity = this.current.rainIntensity || 1.0;
+    const intensity = baseIntensity * this.rainMultiplier;
     const spawnRate = 150 * intensity; // drops per second
     
     // Spawn new raindrops

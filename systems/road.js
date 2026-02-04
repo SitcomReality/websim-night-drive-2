@@ -20,11 +20,15 @@ export class RoadSystem {
   }
   
   init(biome) {
+    this.lastBiomeName = null;
     // Adjust road parameters based on biome
     this.updateBiomeSettings(biome);
   }
   
   updateBiomeSettings(biome) {
+    if (biome.name === this.lastBiomeName) return;
+    this.lastBiomeName = biome.name;
+
     if (biome.name === 'highway') {
       this.curveIntensity = 0.2;
       this.lanes = 2;
