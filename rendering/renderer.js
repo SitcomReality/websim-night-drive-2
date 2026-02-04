@@ -131,14 +131,15 @@ export class Renderer {
     
     // Perspective scaling
     const scale = 1 / (1 + distance * 0.015);
-    // Expand vertical range: bottom of road starts much lower, horizon is higher
-    const y = horizon + (1 - scale) * (h * 0.7) + slope * 150 * scale;
+    // Correct perspective: Near distance (scale=1) is at the bottom, 
+    // far distance (scale=0) is at the horizon (top).
+    const y = horizon + scale * (h - horizon) + slope * 150 * scale;
     
     const roadWidth = road.laneWidth * road.lanes * 2;
     // Adapt road width to screen width to ensure it fills the lower view
-    const perspectiveWidth = roadWidth * scale * (w * 0.07);
+    const perspectiveWidth = roadWidth * scale * (w * 0.1);
     
-    const centerX = w / 2 + curve * w * 0.4 * scale;
+    const centerX = w / 2 + curve * w * 0.6 * scale;
     
     return {
       y,
